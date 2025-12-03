@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+
+# Virtual envs
+.venv/
+env/
+
+# Node / frontend
+node_modules/
+dist/
+
+# Editor
+.vscode/
+.idea/
+.DS_Store
+
+# Docker / DB data
+postgres-data/
+rabbitmq-data/
+
+# Environment variables
+.env
