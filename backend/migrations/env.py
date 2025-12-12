@@ -1,4 +1,4 @@
-from app.models import application, note
+from app.models import application, note, status_history
 from app.core.db import Base
 from logging.config import fileConfig
 
