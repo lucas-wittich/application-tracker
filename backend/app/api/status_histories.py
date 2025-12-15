@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -17,7 +18,7 @@ class StatusHistoryRead(BaseModel):
     from_stage: str | None
     to_stage: str
     source: str
-    created_at: str
+    created_at: datetime
 
     class Config:
         from_attributes = True

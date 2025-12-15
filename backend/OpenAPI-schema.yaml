@@ -1,0 +1,275 @@
+openapi: 3.1.0
+info:
+  title: Application Tracker API
+  version: "1.2.0"
+servers:
+  - url: http://localhost:8000
+
+paths:
+  /applications/:
+    post:
+      summary: Create a new application
+      operationId: createApplication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplicationCreate"
+      responses:
+        "200":
+          description: OK (FastAPI default unless status_code=201 is set)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicationRead"
+
+    get:
+      summary: List applications
+      operationId: listApplications
+      parameters:
+        - name: company
+          in: query
+          required: false
+          schema:
+            type: string
+            nullable: true
+        - name: stage
+          in: query
+          required: false
+          schema:
+            type: string
+            nullable: true
+        - name: order_by
+          in: query
+          required: false
+          schema:
+            type: string
+            default: applied_date_desc
+            enum: [applied_date_desc, applied_date_asc, company_asc, company_desc]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ApplicationRead"
+
+  /applications/{application_id}:
+    get:
+      summary: Get application by id
+      operationId: getApplication
+      parameters:
+        - $ref: "#/components/parameters/ApplicationId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicationRead"
+        "404":
+          description: Application not found
+
+  /applications/{application_id}/stage:
+    patch:
+      summary: Update application stage and append status history row
+      operationId: updateApplicationStage
+      parameters:
+        - $ref: "#/components/parameters/ApplicationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplicationUpdateStage"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicationRead"
+        "404":
+          description: Application not found
+
+  /applications/{application_id}/notes/:
+    post:
+      summary: Create a note for an application
+      operationId: createNote
+      parameters:
+        - $ref: "#/components/parameters/ApplicationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteCreate"
+      responses:
+        "200":
+          description: OK (FastAPI default unless status_code=201 is set)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NoteRead"
+        "404":
+          description: Application not found
+
+    get:
+      summary: List notes for an application
+      operationId: listNotes
+      parameters:
+        - $ref: "#/components/parameters/ApplicationId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NoteRead"
+        "404":
+          description: Application not found
+
+  /applications/{application_id}/status-histories:
+    get:
+      summary: List status history entries for an application
+      operationId: getStatusHistories
+      parameters:
+        - $ref: "#/components/parameters/ApplicationId"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StatusHistoryRead"
+        "404":
+          description: Application not found
+
+components:
+  parameters:
+    ApplicationId:
+      name: application_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int32
+
+  schemas:
+    ApplicationCreate:
+      type: object
+      additionalProperties: false
+      required: [company, role]
+      properties:
+        company:
+          type: string
+        role:
+          type: string
+        applied_date:
+          type: string
+          format: date
+          nullable: true
+          description: ISO date (YYYY-MM-DD). Null/omitted means not applied yet.
+        url:
+          type: string
+          format: uri
+          nullable: true
+        expires_date:
+          type: string
+          format: date
+          nullable: true
+          description: Application deadline/expiration date (YYYY-MM-DD)
+
+    ApplicationRead:
+      type: object
+      additionalProperties: false
+      required: [id, company, role, current_stage]
+      properties:
+        id:
+          type: integer
+          format: int32
+        company:
+          type: string
+        role:
+          type: string
+        applied_date:
+          type: string
+          format: date
+          nullable: true
+        current_stage:
+          type: string
+        url:
+          type: string
+          format: uri
+          nullable: true
+        expires_date:
+          type: string
+          format: date
+          nullable: true
+
+    ApplicationUpdateStage:
+      type: object
+      additionalProperties: false
+      required: [new_stage]
+      properties:
+        new_stage:
+          type: string
+        source:
+          type: string
+          default: manual
+          description: manual/email/system
+
+    NoteCreate:
+      type: object
+      additionalProperties: false
+      required: [content]
+      properties:
+        content:
+          type: string
+
+    NoteRead:
+      type: object
+      additionalProperties: false
+      required: [id, application_id, content, created_at]
+      properties:
+        id:
+          type: integer
+          format: int32
+        application_id:
+          type: integer
+          format: int32
+        content:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    StatusHistoryRead:
+      type: object
+      additionalProperties: false
+      required: [id, application_id, to_stage, source, created_at]
+      properties:
+        id:
+          type: integer
+          format: int32
+        application_id:
+          type: integer
+          format: int32
+        from_stage:
+          type: string
+          nullable: true
+        to_stage:
+          type: string
+        source:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          description: ISO 8601 datetime string

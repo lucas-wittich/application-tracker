@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -19,6 +20,7 @@ class NoteRead(BaseModel):
     id: int
     application_id: int
     content: str
+    created_at: datetime
 
     class Config:
         from_attributes = True

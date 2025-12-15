@@ -10,8 +10,12 @@ class Application(Base):
     id = Column(Integer, primary_key=True, index=True)
     company = Column(String, nullable=False, index=True)
     role = Column(String, nullable=False)
-    applied_date = Column(Date, nullable=False)
+
+    applied_date = Column(Date, nullable=True)
     current_stage = Column(String, nullable=False, default="applied")
+
+    url = Column(String(2048), nullable=True)
+    expires_date = Column(Date, nullable=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(
