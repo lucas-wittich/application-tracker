@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StageBadge } from "./StageBadge";
-import { STAGE_ACCENT_CLASS, STAGE_LABELS, type Stage } from "../stageMeta";
+import { STAGE_ACCENT_CLASS, type Stage } from "../stageMeta";
 import type { Application } from "../../../api/types";
 import { formatISODate } from "../../../shared/utils/date";
 
@@ -21,7 +21,6 @@ export function CurrentStageCard(props: { application: Application }) {
 
     const stage = a.current_stage as Stage;
     const accent = STAGE_ACCENT_CLASS[stage] ?? "border-l-slate-700";
-    const stageLabel = STAGE_LABELS[stage] ?? a.current_stage;
 
     const expiresInDays = daysUntil(a.expires_date ?? null);
     const showExpiresSoon = expiresInDays !== null && expiresInDays >= 0 && expiresInDays <= 7;

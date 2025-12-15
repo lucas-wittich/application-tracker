@@ -10,8 +10,17 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 COPY pyproject.toml ./
+COPY alembic.ini ./
+COPY migrations ./migrations
+
+ARG INSTALL_DEV=false
+
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir .
+    if [ "$INSTALL_DEV" = "true" ]; then \
+      pip install --no-cache-dir ".[dev]"; \
+    else \
+      pip install --no-cache-dir ".[prod]"; \
+    fi
 
 COPY app ./app
 
